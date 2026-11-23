@@ -216,7 +216,7 @@ export default function SmartDoorApp() {
   // =============================================================
   if (!isMounted || !session) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex flex-col justify-between px-4 sm:px-8 py-6 text-neutral-900">
+      <div className="min-h-screen bg-neutral-50 flex flex-col justify-between px-3 sm:px-8 py-4 sm:py-6 text-neutral-900">
         <OfflineIndicator />
 
         {/* Header Minimalis */}
@@ -235,7 +235,7 @@ export default function SmartDoorApp() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-white rounded-3xl border border-neutral-200/90 p-7 sm:p-9 shadow-xs"
+            className="bg-white rounded-2xl sm:rounded-3xl border border-neutral-200/90 p-5 sm:p-9 shadow-xs"
           >
             <div className="mb-7">
               <div className="w-11 h-11 rounded-2xl bg-neutral-100 flex items-center justify-center text-neutral-800 mb-5">
@@ -377,14 +377,14 @@ export default function SmartDoorApp() {
 
       {/* Top Bar 3-Zona Bersih */}
       <header className="sticky top-0 z-40 bg-neutral-50/85 backdrop-blur-md border-b border-neutral-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-3 sm:px-8 min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-4">
           {/* Zona 1: Brand Wordmark */}
-          <span className="text-base font-bold tracking-tight text-neutral-900 whitespace-nowrap shrink-0">
+          <span className="text-sm sm:text-base font-bold tracking-tight text-neutral-900 whitespace-nowrap shrink-0">
             Smart Door
           </span>
 
           {/* Zona 2: Navigasi Aksi Bersih */}
-          <nav className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium text-neutral-600">
+          <nav className="min-w-0 flex items-center gap-2 sm:gap-6 text-xs sm:text-sm font-medium text-neutral-600">
             <button
               onClick={() => setShowMqttModal(true)}
               className="hover:text-neutral-900 transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
@@ -400,7 +400,7 @@ export default function SmartDoorApp() {
                 className="hover:text-neutral-900 transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
               >
                 <Users className="w-4 h-4 text-neutral-500" />
-                <span>Kelola Akun</span>
+                <span className="hidden md:inline">Kelola Akun</span>
               </button>
             )}
           </nav>
@@ -414,14 +414,14 @@ export default function SmartDoorApp() {
               title="Keluar dari sesi"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Keluar</span>
+              <span className="hidden md:inline">Keluar</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Konten Utama Dashboard */}
-      <main className="max-w-5xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-10 space-y-8 flex-1">
+      <main className="max-w-5xl mx-auto w-full px-3 sm:px-8 py-5 sm:py-10 space-y-6 sm:space-y-8 flex-1">
         {/* Ringkasan Identitas & Sesi (Tipografi Unboxed) */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -472,7 +472,7 @@ export default function SmartDoorApp() {
         {/* PANEL UTAMA KONTROL PINTU (FLUID & TAKTIL) */}
         <motion.section
           layout
-          className="rounded-3xl bg-white border border-neutral-200/90 p-6 sm:p-9 shadow-xs"
+          className="rounded-2xl sm:rounded-3xl bg-white border border-neutral-200/90 p-4 sm:p-9 shadow-xs"
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
             {/* Status Visual Pintu */}
@@ -496,7 +496,7 @@ export default function SmartDoorApp() {
               </motion.div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-medium text-neutral-500">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-medium text-neutral-500">
                   <span className="inline-flex items-center gap-1.5">
                     {isPhysicalDoorOpen ? (
                       <>
@@ -511,7 +511,7 @@ export default function SmartDoorApp() {
                     )}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono text-neutral-500">{doorState.mqttTopic}</span>
+                  <span className="font-mono text-neutral-500 break-all">{doorState.mqttTopic}</span>
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900">
@@ -588,7 +588,7 @@ export default function SmartDoorApp() {
         </motion.section>
 
         {/* SECTION: RIWAYAT LOG AKTIVITAS (RETENSI 1 BULAN) */}
-        <section className="rounded-3xl bg-white border border-neutral-200/90 p-6 sm:p-9 shadow-xs space-y-6">
+        <section className="rounded-2xl sm:rounded-3xl bg-white border border-neutral-200/90 p-4 sm:p-9 shadow-xs space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-bold text-neutral-900 tracking-tight">
@@ -612,7 +612,7 @@ export default function SmartDoorApp() {
                   placeholder="Cari aktivitas..."
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
-                  className="pl-8 pr-3 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder-neutral-400 focus:outline-hidden focus:border-neutral-900 focus:bg-white w-44 sm:w-52 transition"
+                  className="pl-8 pr-3 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder-neutral-400 focus:outline-hidden focus:border-neutral-900 focus:bg-white w-full sm:w-52 transition"
                 />
               </div>
 

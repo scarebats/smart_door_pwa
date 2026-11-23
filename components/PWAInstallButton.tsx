@@ -20,7 +20,7 @@ export const PWAInstallButton: React.FC = () => {
         title="Pasang aplikasi Smart Door ke layar utama"
       >
         <Download className="w-3.5 h-3.5" />
-        <span>Pasang Aplikasi</span>
+        <span className="hidden sm:inline">Pasang Aplikasi</span>
       </button>
     );
   }
@@ -33,7 +33,7 @@ export const PWAInstallButton: React.FC = () => {
           className="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-800 px-3.5 py-2 text-xs font-medium transition whitespace-nowrap shrink-0"
         >
           <Smartphone className="w-3.5 h-3.5 text-neutral-600" />
-          <span>Pasang di iOS</span>
+          <span className="hidden sm:inline">Pasang di iOS</span>
         </button>
 
         {showIOSGuide && (

@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: '#fafafa',
     theme_color: '#fafafa',
-    orientation: 'portrait',
+    orientation: 'any',
     icons: [
       {
         src: '/pwa-192x192.png',

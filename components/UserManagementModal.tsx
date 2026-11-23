@@ -193,14 +193,14 @@ export const UserManagementModal: React.FC<Props> = ({
             className="w-full max-w-3xl rounded-2xl bg-white border border-neutral-200 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-neutral-900"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-neutral-100">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-800">
                   <Users className="w-4 h-4" />
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-neutral-900">Kelola Akun Pengguna</h2>
-                  <p className="text-xs text-neutral-500">
+                  <p className="hidden sm:block text-xs text-neutral-500">
                     Tambah akun baru, ubah kata sandi, atau hapus akses pengguna Smart Door
                   </p>
                 </div>
@@ -233,7 +233,7 @@ export const UserManagementModal: React.FC<Props> = ({
             )}
 
             {/* Nav Tabs */}
-            <div className="flex border-b border-neutral-100 px-6 bg-neutral-50/70 text-xs font-medium">
+            <div className="flex border-b border-neutral-100 px-2 sm:px-6 bg-neutral-50/70 overflow-x-auto text-xs font-medium">
               <button
                 onClick={() => {
                   setActiveTab('list');
@@ -267,7 +267,7 @@ export const UserManagementModal: React.FC<Props> = ({
             </div>
 
             {/* Body Content */}
-            <div className="p-6 overflow-y-auto space-y-6">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-6">
               {activeTab === 'list' && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs text-neutral-500 pb-2 border-b border-neutral-100">
@@ -425,7 +425,7 @@ export const UserManagementModal: React.FC<Props> = ({
                     <label className="block text-xs font-medium text-neutral-700 mb-1.5">
                       Peran Akun *
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <button
                         type="button"
                         onClick={() => setRole('user')}
@@ -600,7 +600,7 @@ export const UserManagementModal: React.FC<Props> = ({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-neutral-100 bg-neutral-50/70">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-neutral-100 bg-neutral-50/70">
               <span className="text-xs text-neutral-500">Sesi login aktif berlaku selama 2 minggu.</span>
               <button
                 onClick={onClose}

@@ -167,14 +167,14 @@ void loop() {
             className="w-full max-w-4xl rounded-2xl bg-white border border-neutral-200 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-neutral-900"
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-neutral-100">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-800">
                   <Cpu className="w-4 h-4" />
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-neutral-900">Arsitektur ESP32 & MQTT</h2>
-                  <p className="text-xs text-neutral-500">
+                  <p className="hidden sm:block text-xs text-neutral-500">
                     Skema integrasi antara Next.js PWA, Firebase Firestore, dan mikrokontroler ESP32
                   </p>
                 </div>
@@ -237,7 +237,7 @@ void loop() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-6 text-sm text-neutral-600">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-6 text-sm text-neutral-600">
               {activeTab === 'flow' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -400,7 +400,7 @@ db.collection('door_state')
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-neutral-100 bg-neutral-50/70">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-neutral-100 bg-neutral-50/70">
               <span className="text-xs text-neutral-500">Siap diintegrasikan ke ESP32 & MQTT Broker.</span>
               <button
                 onClick={onClose}
