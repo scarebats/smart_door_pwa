@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    // Validation for User collection
+    function isValidUser(data) {
+      return data.username is string && data.username.size() >= 3 && data.username.size() <= 50 &&
+             data.role in ['admin', 'user'] &&
+             data.status in ['active', 'suspended'] &&
+             data.passwordHash is string && data.passwordHash.size() <= 128 &&
+             (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 100)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120));
+    }
+
+    // Validation for DoorState collection (tanpa batteryLevel dan wifiRssi)
+    function isValidDoorState(data) {
+      return data.status in ['LOCKED', 'UNLOCKED'] &&
+             data.lastAction in ['LOCK', 'UNLOCK'] &&
+             data.lastActionBy is string && data.lastActionBy.size() <= 100 &&
+             (!('doorSensor' in data) || data.doorSensor in ['OPEN', 'CLOSED']) &&
+             (!('lastActionRole' in data) || data.lastActionRole in ['admin', 'user', 'system', 'esp32']) &&
+             (!('mqttTopic' in data) || (data.mqttTopic is string && data.mqttTopic.size() <= 200)) &&
+             !('batteryLevel' in data) &&
+             !('wifiRssi' in data);
+    }
+
+    // Validation for ActivityLog collection (retensi otomatis 1 bulan)
+    function isValidActivityLog(data) {
+      return data.action in [
+               'UNLOCK_DOOR', 'LOCK_DOOR', 'LOGIN', 'LOGOUT',
+               'CREATE_ACCOUNT', 'UPDATE_PASSWORD', 'DELETE_ACCOUNT',
+               'MQTT_COMMAND_SENT', 'ESP32_SYNC'
+             ] &&
+             data.actorName is string && data.actorName.size() <= 100 &&
+             data.actorRole in ['admin', 'user', 'system', 'esp32'] &&
+             data.details is string && data.details.size() <= 500 &&
+             data.timestamp is string &&
+             (!('expiresAt' in data) || data.expiresAt is string || data.expiresAt is timestamp) &&
+             (!('expiresAtMs' in data) || data.expiresAtMs is number);
+    }
+
+    // Users Collection (Akun Admin dan User)
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create, update: if isValidId(userId) && isValidUser(incoming());
+      allow delete: if isValidId(userId);
+    }
+
+    // Door State Collection (IoT ESP32 Realtime State)
+    match /door_state/{doorId} {
+      allow get: if isValidId(doorId);
+      allow list: if true;
+      allow create, update: if isValidId(doorId) && isValidDoorState(incoming());
+      allow delete: if false;
+    }
+
+    // Activity Logs Collection (Retensi 1 bulan: hapus diizinkan untuk log yang sudah melewati masa retensi)
+    match /activity_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if true;
+      allow create: if isValidId(logId) && isValidActivityLog(incoming());
+      allow update: if false;
+      allow delete: if isValidId(logId) && (
+        ('expiresAtMs' in resource.data && resource.data.expiresAtMs <= request.time.toMillis()) ||
+        !('expiresAtMs' in resource.data)
+      );
+    }
+  }
+}

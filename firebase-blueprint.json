@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Data akun pengguna dan admin sistem Smart Door",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID unik pengguna"
+        },
+        "username": {
+          "type": "string",
+          "description": "Nama unik akun pengguna",
+          "minLength": 3,
+          "maxLength": 50
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Nama lengkap pengguna",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Alamat email pengguna"
+        },
+        "role": {
+          "type": "string",
+          "description": "Peran hak akses (admin atau user)",
+          "enum": ["admin", "user"]
+        },
+        "passwordHash": {
+          "type": "string",
+          "description": "Hash sandi akun untuk autentikasi mandiri sistem IoT",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp pembuatan akun"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status akun (active atau suspended)",
+          "enum": ["active", "suspended"]
+        }
+      },
+      "required": ["username", "fullName", "role", "passwordHash", "status"]
+    },
+    "DoorState": {
+      "title": "DoorState",
+      "description": "Status realtime pintu pintar untuk integrasi IoT ESP32 & MQTT",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID perangkat smart door"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status penguncian pintu (LOCKED atau UNLOCKED)",
+          "enum": ["LOCKED", "UNLOCKED"]
+        },
+        "doorSensor": {
+          "type": "string",
+          "description": "Status sensor fisik daun pintu (OPEN atau CLOSED)",
+          "enum": ["OPEN", "CLOSED"]
+        },
+        "lastAction": {
+          "type": "string",
+          "description": "Perintah terakhir yang dikirim",
+          "enum": ["LOCK", "UNLOCK"]
+        },
+        "lastActionBy": {
+          "type": "string",
+          "description": "Nama pengguna yang melakukan aksi terakhir",
+          "maxLength": 100
+        },
+        "lastActionRole": {
+          "type": "string",
+          "description": "Role pengguna aksi terakhir",
+          "enum": ["admin", "user", "system", "esp32"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp update terakhir"
+        },
+        "mqttTopic": {
+          "type": "string",
+          "description": "Topik MQTT untuk ESP32 relay switch"
+        }
+      },
+      "required": ["status", "lastAction", "lastActionBy"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Log riwayat aktivitas buka/tutup pintu dan manajemen akun (retensi 1 bulan)",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID unik log aktivitas"
+        },
+        "action": {
+          "type": "string",
+          "description": "Jenis aktivitas yang tercatat",
+          "enum": [
+            "UNLOCK_DOOR",
+            "LOCK_DOOR",
+            "LOGIN",
+            "LOGOUT",
+            "CREATE_ACCOUNT",
+            "UPDATE_PASSWORD",
+            "DELETE_ACCOUNT",
+            "MQTT_COMMAND_SENT",
+            "ESP32_SYNC"
+          ]
+        },
+        "actorId": {
+          "type": "string",
+          "description": "ID akun yang melakukan aksi"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Nama akun pelaku aktivitas",
+          "maxLength": 100
+        },
+        "actorRole": {
+          "type": "string",
+          "description": "Role pelaku aksi",
+          "enum": ["admin", "user", "system", "esp32"]
+        },
+        "targetUser": {
+          "type": "string",
+          "description": "Target akun jika tindakan manajemen pengguna",
+          "maxLength": 100
+        },
+        "details": {
+          "type": "string",
+          "description": "Keterangan detail aktivitas",
+          "maxLength": 500
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Waktu kejadian tercatat"
+        },
+        "expiresAt": {
+          "type": "string",
+          "description": "Batas waktu retensi log (1 bulan / 30 hari dari timestamp)"
+        },
+        "expiresAtMs": {
+          "type": "number",
+          "description": "Epoch milidetik kedaluwarsa log untuk pembersihan otomatis"
+        }
+      },
+      "required": ["action", "actorName", "actorRole", "details", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Koleksi data akun pengguna dan admin"
+    },
+    "/door_state/{doorId}": {
+      "schema": "DoorState",
+      "description": "Status dan kontrol relay pintu pintar"
+    },
+    "/activity_logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Log aktivitas akses dan operasional sistem dengan retensi 1 bulan"
+    }
+  }
+}

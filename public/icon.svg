@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="128" fill="#09090b"/>
+  <rect x="120" y="80" width="272" height="352" rx="24" fill="#18181b" stroke="#3f3f46" stroke-width="8"/>
+  <!-- Door frame inner line -->
+  <line x1="256" y1="80" x2="256" y2="432" stroke="#27272a" stroke-width="4" stroke-dasharray="8 8"/>
+  <!-- Smart lock module -->
+  <circle cx="210" cy="256" r="28" fill="#27272a" stroke="#71717a" stroke-width="4"/>
+  <circle cx="210" cy="256" r="14" fill="#10b981"/>
+  <!-- Handle bar -->
+  <rect x="160" y="270" width="40" height="12" rx="6" fill="#a1a1aa"/>
+  <!-- IoT Wireless waves -->
+  <path d="M 310 170 A 50 50 0 0 1 350 210" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 326 154 A 72 72 0 0 1 380 208" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  <!-- Status badge -->
+  <text x="256" y="400" font-family="system-ui, sans-serif" font-size="28" font-weight="700" fill="#e4e4e7" text-anchor="middle" letter-spacing="2">SMART DOOR</text>
+</svg>
