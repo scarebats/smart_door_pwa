@@ -189,24 +189,19 @@ export async function toggleDoorLock(
   session: UserSession
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const doorDocRef = doc(db, 'door_state', DOOR_DOC_ID);
+    const commandRef = doc(collection(db, 'door_commands'));
     const actionName = targetStatus === 'UNLOCKED' ? 'UNLOCK' : 'LOCK';
     const now = Date.now();
     const nowIso = new Date(now).toISOString();
-
-    const updatePayload = {
-      id: DOOR_DOC_ID,
-      status: targetStatus,
-      lastAction: actionName,
-      lastActionBy: session.fullName || session.username,
-      lastActionRole: session.role,
-      updatedAt: nowIso,
-      doorSensor: targetStatus === 'UNLOCKED' ? 'OPEN' : 'CLOSED',
-      mqttTopic: 'smartdoor/device01/command',
+    const commandData = {
+      id: commandRef.id,
+      action: actionName,
+      status: 'pending',
+      actorId: session.userId,
+      actorName: session.fullName || session.username,
+      actorRole: session.role,
+      createdAt: nowIso,
     };
-
-    // Menggunakan setDoc agar skema bersih tanpa field sisa lama (batteryLevel/wifiRssi)
-    await setDoc(doorDocRef, updatePayload);
 
     // Catat log aktivitas ke Firestore dengan batas retensi 1 bulan (30 hari)
     const logColRef = collection(db, 'activity_logs');
@@ -223,11 +218,14 @@ export async function toggleDoorLock(
       expiresAt: new Date(expiresAtMs).toISOString(),
       expiresAtMs,
     };
-    await setDoc(newLogRef, logData);
+    const batch = writeBatch(db);
+    batch.set(commandRef, commandData);
+    batch.set(newLogRef, logData);
+    await batch.commit();
 
     return {
       success: true,
-      message: `Pintu berhasil di-${targetStatus === 'UNLOCKED' ? 'BUKA' : 'KUNCI'} via perintah IoT.`,
+      message: `Perintah ${actionName} masuk antrean MQTT. Status akan berubah setelah dikonfirmasi perangkat.`,
     };
   } catch (error) {
     try {

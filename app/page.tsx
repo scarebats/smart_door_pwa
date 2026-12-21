@@ -183,10 +183,7 @@ export default function SmartDoorApp() {
       const res = await toggleDoorLock(nextStatus, session);
       if (res.success) {
         setActionFeedback({
-          text:
-            nextStatus === 'UNLOCKED'
-              ? 'Pintu berhasil dibuka dan diteruskan ke jalur MQTT.'
-              : 'Pintu berhasil dikunci kembali.',
+          text: res.message,
           type: 'success',
         });
       } else {

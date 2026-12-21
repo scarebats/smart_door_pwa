@@ -24,14 +24,24 @@ export const MqttArchitectureModal: React.FC<Props> = ({ isOpen, onClose }) => {
  */
 
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
 // 1. Konfigurasi Jaringan WiFi & Broker MQTT
 const char* ssid = "NAMA_WIFI_ANDA";
 const char* password = "PASSWORD_WIFI_ANDA";
-const char* mqtt_server = "broker.hivemq.com";
-const int mqtt_port = 1883;
+const char* mqtt_server = "HOST_CLUSTER_HIVEMQ_ANDA";
+const int mqtt_port = 8883;
+const char* mqtt_username = "smartdoor_esp32";
+const char* mqtt_password = "GANTI_DENGAN_PASSWORD_MQTT";
+
+// Ganti dengan sertifikat CA dari cluster HiveMQ Anda; jangan memakai koneksi TLS tanpa verifikasi.
+const char* root_ca = R"EOF(
+-----BEGIN CERTIFICATE-----
+TEMPELKAN_SERTIFIKAT_CA_CLUSTER_HIVEMQ_DI_SINI
+-----END CERTIFICATE-----
+)EOF";
 
 // 2. Definisi Topik MQTT
 const char* TOPIC_COMMAND = "smartdoor/device01/command";
@@ -42,10 +52,11 @@ const int PIN_RELAY_LOCK  = 26; // Output ke Modul Relay Solenoid 12V
 const int PIN_DOOR_SENSOR = 27; // Input Reed Switch magnetik (INPUT_PULLUP)
 const int PIN_STATUS_LED  = 2;  // Built-in LED ESP32
 
-WiFiClient espClient;
+WiFiClientSecure espClient;
 PubSubClient client(espClient);
 
 bool isUnlocked = false;
+String lastCommandId;
 unsigned long unlockTimestamp = 0;
 const unsigned long AUTO_LOCK_DURATION = 5000;
 int lastSensorState = -1;
@@ -60,6 +71,7 @@ void setup() {
   digitalWrite(PIN_STATUS_LED, LOW);
 
   setup_wifi();
+  espClient.setCACert(root_ca);
   client.setServer(mqtt_server, mqtt_port);
   client.setCallback(mqttCallback);
 }
@@ -83,7 +95,9 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   StaticJsonDocument<256> doc;
   if (deserializeJson(doc, message)) return;
 
-  const char* action = doc["action"]; // "UNLOCK" atau "LOCK"
+  const char* action = doc["action"];
+  if (!action) return;
+  lastCommandId = doc["commandId"] | "";
   if (String(action) == "UNLOCK") {
     unlockDoor();
   } else if (String(action) == "LOCK") {
@@ -108,6 +122,7 @@ void publishState(const char* lockState) {
   StaticJsonDocument<192> doc;
   doc["status"] = lockState;
   doc["doorSensor"] = digitalRead(PIN_DOOR_SENSOR) == LOW ? "CLOSED" : "OPEN";
+  doc["commandId"] = lastCommandId;
 
   char buffer[192];
   serializeJson(doc, buffer);
@@ -117,7 +132,7 @@ void publishState(const char* lockState) {
 void reconnect() {
   while (!client.connected()) {
     String clientId = "ESP32SmartDoor-" + String(random(0xffff), HEX);
-    if (client.connect(clientId.c_str())) {
+    if (client.connect(clientId.c_str(), mqtt_username, mqtt_password)) {
       client.subscribe(TOPIC_COMMAND);
       publishState(isUnlocked ? "UNLOCKED" : "LOCKED");
     } else {
@@ -257,7 +272,7 @@ void loop() {
                       </div>
                       <h3 className="font-semibold text-neutral-900 text-sm">Firebase Firestore</h3>
                       <p className="text-xs text-neutral-500 leading-relaxed">
-                        Menyimpan status pintu real-time dan log retensi 1 bulan.
+                        Menyimpan antrean perintah, state perangkat, dan log retensi 1 bulan.
                       </p>
                     </div>
 
@@ -292,17 +307,21 @@ void loop() {
                         <strong>Aksi Pengguna:</strong> Admin atau User menekan kontrol kunci di dashboard PWA.
                       </li>
                       <li>
-                        <strong>Sinkronisasi Firestore:</strong> Dokumen{' '}
+                        <strong>Antrean Firestore:</strong> Perintah disimpan pada{' '}
+                        <code className="font-mono text-neutral-800 bg-neutral-100 px-1.5 py-0.5 rounded">
+                          /door_commands
+                        </code>{' '}
+                        bersama log aktivitas. Status fisik tidak diubah sebelum ESP32 melaporkan state.
+                      </li>
+                      <li>
+                        <strong>Sinkronisasi Firestore:</strong> State dari ESP32 disimpan pada dokumen{' '}
                         <code className="font-mono text-neutral-800 bg-neutral-100 px-1.5 py-0.5 rounded">
                           /door_state/smart-door-1
                         </code>{' '}
-                        diperbarui (<code className="font-mono">LOCKED</code> / <code className="font-mono">UNLOCKED</code>) dan log tersimpan di{' '}
-                        <code className="font-mono text-neutral-800 bg-neutral-100 px-1.5 py-0.5 rounded">
-                          /activity_logs
-                        </code>.
+                        dengan status kunci dan sensor terbaru.
                       </li>
                       <li>
-                        <strong>Distribusi MQTT:</strong> Bridge meneruskan payload JSON ke topik{' '}
+                        <strong>Distribusi MQTT:</strong> Bridge server-side meneruskan payload JSON ke topik{' '}
                         <code className="font-mono text-neutral-800 bg-neutral-100 px-1.5 py-0.5 rounded">
                           smartdoor/device01/command
                         </code>.
@@ -351,6 +370,7 @@ void loop() {
   "action": "UNLOCK",
   "durationMs": 5000,
   "by": "admin",
+  "commandId": "id-perintah-firestore",
   "timestamp": "2026-11-15T18:40:00.000Z"
 }`}
                     </pre>
@@ -364,7 +384,8 @@ void loop() {
                     <pre className="bg-neutral-950 text-neutral-200 p-4 rounded-xl text-xs font-mono overflow-x-auto">
 {`{
   "status": "UNLOCKED",
-  "doorSensor": "OPEN"
+  "doorSensor": "OPEN",
+  "commandId": "id-perintah-firestore"
 }`}
                     </pre>
                   </div>
@@ -374,27 +395,18 @@ void loop() {
               {activeTab === 'bridge' && (
                 <div className="space-y-4 text-xs leading-relaxed">
                   <p className="text-neutral-600">
-                    Gunakan layanan <strong>Node.js MQTT Bridge</strong> atau <strong>Firebase Cloud Functions</strong> untuk menyinkronkan pembaruan dokumen Firestore ke broker MQTT secara otomatis:
+                    Jalankan bridge server dari folder <code className="font-mono">mqtt-bridge</code>. Kredensial HiveMQ dan Firebase Admin hanya disimpan di environment server, tidak di browser:
                   </p>
                   <pre className="bg-neutral-950 text-neutral-200 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
-{`const mqtt = require('mqtt');
-const admin = require('firebase-admin');
-
-admin.initializeApp();
-const db = admin.firestore();
-const client = mqtt.connect('mqtt://broker.hivemq.com');
-
-db.collection('door_state')
-  .doc('smart-door-1')
-  .onSnapshot((snapshot) => {
-    const data = snapshot.data();
-    if (!data) return;
-    client.publish(
-      'smartdoor/device01/command',
-      JSON.stringify({ action: data.lastAction })
-    );
-  });`}
+{`# Salin mqtt-bridge/.env.example menjadi mqtt-bridge/.env
+# Isi MQTT_URL mqtts://<host-cluster>:8883, username/password,
+# FIREBASE_PROJECT_ID, FIRESTORE_DATABASE_ID dan kredensial Admin.
+npm --prefix mqtt-bridge install
+npm --prefix mqtt-bridge start`}
                   </pre>
+                  <p className="text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                    ESP32 dan bridge harus memakai host HiveMQ Cloud yang sama. Firmware juga perlu username/password serta sertifikat CA cluster untuk TLS. Jangan masukkan kredensial ke repository.
+                  </p>
                 </div>
               )}
             </div>

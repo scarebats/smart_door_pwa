@@ -91,6 +91,23 @@
       },
       "required": ["status", "lastAction", "lastActionBy"]
     },
+    "DoorCommand": {
+      "title": "DoorCommand",
+      "description": "Perintah buka/kunci yang menunggu dikirim ke ESP32 melalui MQTT",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string", "enum": ["LOCK", "UNLOCK"] },
+        "status": { "type": "string", "enum": ["pending", "sent", "acknowledged"] },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "actorRole": { "type": "string", "enum": ["admin", "user"] },
+        "createdAt": { "type": "string" },
+        "sentAt": { "type": "string" },
+        "acknowledgedAt": { "type": "string" }
+      },
+      "required": ["action", "status", "actorId", "actorName", "actorRole", "createdAt"]
+    },
     "ActivityLog": {
       "title": "ActivityLog",
       "description": "Log riwayat aktivitas buka/tutup pintu dan manajemen akun (retensi 1 bulan)",
@@ -163,6 +180,10 @@
     "/door_state/{doorId}": {
       "schema": "DoorState",
       "description": "Status dan kontrol relay pintu pintar"
+    },
+    "/door_commands/{commandId}": {
+      "schema": "DoorCommand",
+      "description": "Antrean perintah MQTT dari aplikasi ke ESP32"
     },
     "/activity_logs/{logId}": {
       "schema": "ActivityLog",

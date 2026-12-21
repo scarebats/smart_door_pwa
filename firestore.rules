@@ -37,6 +37,19 @@ service cloud.firestore {
              !('wifiRssi' in data);
     }
 
+    // Perintah antrean hanya menerima aksi yang dikenal dan status awal pending.
+    function isValidDoorCommand(data) {
+      return data.keys().hasOnly([
+               'id', 'action', 'status', 'actorId', 'actorName', 'actorRole', 'createdAt'
+             ]) &&
+             data.action in ['LOCK', 'UNLOCK'] &&
+             data.status == 'pending' &&
+             data.actorId is string && data.actorId.size() <= 128 &&
+             data.actorName is string && data.actorName.size() <= 100 &&
+             data.actorRole in ['admin', 'user'] &&
+             data.createdAt is string;
+    }
+
     // Validation for ActivityLog collection (retensi otomatis 1 bulan)
     function isValidActivityLog(data) {
       return data.action in [
@@ -66,6 +79,12 @@ service cloud.firestore {
       allow list: if true;
       allow create, update: if isValidId(doorId) && isValidDoorState(incoming());
       allow delete: if false;
+    }
+
+    // Aplikasi hanya membuat perintah; bridge mengubah status menggunakan Firebase Admin.
+    match /door_commands/{commandId} {
+      allow create: if isValidId(commandId) && isValidDoorCommand(incoming());
+      allow read, update, delete: if false;
     }
 
     // Activity Logs Collection (Retensi 1 bulan: hapus diizinkan untuk log yang sudah melewati masa retensi)

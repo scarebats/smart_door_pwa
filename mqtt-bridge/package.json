@@ -1,0 +1,16 @@
+{
+  "name": "smart-door-mqtt-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "firebase-admin": "^13.0.0",
+    "mqtt": "^5.18.0"
+  }
+}
